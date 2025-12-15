@@ -21,19 +21,19 @@ public class DataPermissionAspect {
     
     @Around("@annotation(dataPermission)")
     public Object around(ProceedingJoinPoint joinPoint, DataPermission dataPermission) throws Throwable {
-        log.debug("数据权限切面拦截，资源类型: {}, 操作: {}", 
-                 dataPermission.resourceType(), dataPermission.operation());
+        log.debug("数据权限切面拦截，资源类型: {}, 操作: {}, 场景: {}", 
+                 dataPermission.resourceType(), dataPermission.operation(), dataPermission.scenario());
         
         if (!dataPermission.enabled()) {
             return joinPoint.proceed();
         }
         
         PermissionResult result = permissionService.evaluatePermission(
-                dataPermission.resourceType(), dataPermission.operation());
+                dataPermission.resourceType(), dataPermission.operation(), dataPermission.scenario());
         
         if (!result.hasDataAccess()) {
-            log.warn("用户无数据访问权限，资源类型: {}, 操作: {}", 
-                    dataPermission.resourceType(), dataPermission.operation());
+            log.warn("用户无数据访问权限，资源类型: {}, 操作: {}, 场景: {}", 
+                    dataPermission.resourceType(), dataPermission.operation(), dataPermission.scenario());
             throw new SecurityException("无数据访问权限");
         }
         

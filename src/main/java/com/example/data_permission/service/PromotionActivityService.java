@@ -24,16 +24,29 @@ public class PromotionActivityService {
     
     @DataPermission(resourceType = "PROMOTION_ACTIVITY", operation = "READ")
     public List<PromotionActivity> findActivitiesForCurrentUser() {
+        return findActivitiesForCurrentUser("ACTIVITY_LIST_QUERY");
+    }
+    
+    public List<PromotionActivity> findActivitiesForCurrentUser(String scenario) {
         var currentContext = userContextService.getCurrentUserContext();
         List<PromotionActivity> activities;
         
-        // 根据用户角色应用不同的权限规则
+        // 根据用户角色和场景应用不同的权限规则
         if (currentContext.getRoleCodes().contains("PLATFORM_ADMIN")) {
             // 平台管理员查看所有活动
             activities = activityRepository.findAll();
         } else if (currentContext.getRoleCodes().contains("MERCHANT")) {
             // 商家查看自己的活动
             activities = activityRepository.findByMerchantId(currentContext.getUserId());
+        } else if (currentContext.getRoleCodes().contains("BUSINESS") && "ACTIVITY_LIST_QUERY".equals(scenario)) {
+            // 业务员在活动列表查询时，只能查看自己创建的且已生效的活动
+            activities = activityRepository.findByCreatedByAndStatus(
+                currentContext.getUserId(), 
+                PromotionActivity.ActivityStatus.RUNNING
+            );
+        } else if (currentContext.getRoleCodes().contains("BUSINESS")) {
+            // 业务员在其他场景下查看自己创建的活动
+            activities = activityRepository.findByCreatedBy(currentContext.getUserId());
         } else if (currentContext.getRoleCodes().contains("OPERATOR")) {
             // 运营查看本区域活动
             activities = activityRepository.findByRegionCode(currentContext.getRegionCode());
@@ -42,8 +55,8 @@ public class PromotionActivityService {
             activities = List.of();
         }
         
-        log.info("用户 {} 查询活动，角色: {}, 返回 {} 条记录", 
-                currentContext.getUserId(), currentContext.getRoleCodes(), activities.size());
+        log.info("用户 {} 查询活动，角色: {}, 场景: {}, 返回 {} 条记录", 
+                currentContext.getUserId(), currentContext.getRoleCodes(), scenario, activities.size());
         
         return activities;
     }

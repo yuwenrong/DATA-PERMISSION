@@ -42,6 +42,9 @@ public class PromotionActivity {
     @Column(name = "organization_id")
     private Long organizationId;
     
+    @Column(name = "created_by")
+    private Long createdBy;
+    
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ActivityStatus status;

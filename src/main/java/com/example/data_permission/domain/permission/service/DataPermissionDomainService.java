@@ -27,7 +27,7 @@ public class DataPermissionDomainService {
         log.info("开始评估数据权限，用户ID: {}, 资源类型: {}", context.getUserId(), context.getResourceType());
         
         List<PermissionRule> applicableRules = permissionRuleRepository
-                .findApplicableRules(context.getResourceType(), context.getOperation());
+                .findApplicableRules(context.getResourceType(), context.getOperation(), context.getScenario());
         
         if (applicableRules.isEmpty()) {
             log.warn("未找到适用的权限规则，用户ID: {}, 资源类型: {}", context.getUserId(), context.getResourceType());

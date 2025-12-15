@@ -21,17 +21,27 @@ public class PermissionService {
     private final UserContextService userContextService;
     
     public PermissionResult evaluatePermission(String resourceType, String operation) {
+        return evaluatePermission(resourceType, operation, "");
+    }
+    
+    public PermissionResult evaluatePermission(String resourceType, String operation, String scenario) {
         DataPermissionContext context = userContextService.getCurrentUserContext();
         context.setResourceType(resourceType);
         context.setOperation(operation);
+        context.setScenario(scenario);
         
         return evaluatePermission(context);
     }
     
     public PermissionResult evaluatePermission(Long userId, String resourceType, String operation) {
+        return evaluatePermission(userId, resourceType, operation, "");
+    }
+    
+    public PermissionResult evaluatePermission(Long userId, String resourceType, String operation, String scenario) {
         DataPermissionContext context = userContextService.buildUserContext(userId);
         context.setResourceType(resourceType);
         context.setOperation(operation);
+        context.setScenario(scenario);
         
         return evaluatePermission(context);
     }
@@ -41,7 +51,7 @@ public class PermissionService {
                 context.getUserId(), context.getResourceType(), context.getOperation());
         
         List<PermissionRule> applicableRules = permissionRuleRepository
-                .findApplicableRules(context.getResourceType(), context.getOperation());
+                .findApplicableRules(context.getResourceType(), context.getOperation(), context.getScenario());
         
         if (applicableRules.isEmpty()) {
             log.warn("未找到适用的权限规则，用户ID: {}, 资源类型: {}", 

@@ -17,7 +17,7 @@ public class PromotionActivityController {
     private final PromotionActivityService promotionActivityService;
     
     @GetMapping
-    @DataPermission(resourceType = "PROMOTION_ACTIVITY", operation = "READ")
+    @DataPermission(resourceType = "PROMOTION_ACTIVITY", operation = "READ", scenario = "ACTIVITY_LIST_QUERY")
     public ResponseEntity<List<PromotionActivity>> getActivities() {
         List<PromotionActivity> activities = promotionActivityService.findActivitiesForCurrentUser();
         return ResponseEntity.ok(activities);

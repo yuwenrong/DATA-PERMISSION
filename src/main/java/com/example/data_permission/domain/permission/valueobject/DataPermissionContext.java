@@ -20,6 +20,7 @@ public class DataPermissionContext {
     private String regionCode;
     private String resourceType;
     private String operation;
+    private String scenario;
     private Map<String, Object> additionalData;
     
     public static DataPermissionContextBuilder builder() {
@@ -35,6 +36,7 @@ public class DataPermissionContext {
         private String regionCode;
         private String resourceType;
         private String operation;
+        private String scenario;
         private Map<String, Object> additionalData;
         
         public DataPermissionContextBuilder userId(Long userId) {
@@ -77,6 +79,11 @@ public class DataPermissionContext {
             return this;
         }
         
+        public DataPermissionContextBuilder scenario(String scenario) {
+            this.scenario = scenario;
+            return this;
+        }
+        
         public DataPermissionContextBuilder additionalData(Map<String, Object> additionalData) {
             this.additionalData = additionalData;
             return this;
@@ -86,7 +93,7 @@ public class DataPermissionContext {
             return new DataPermissionContext(
                 userId, username, roleCodes, departmentId, 
                 organizationId, regionCode, resourceType, 
-                operation, additionalData
+                operation, scenario, additionalData
             );
         }
     }

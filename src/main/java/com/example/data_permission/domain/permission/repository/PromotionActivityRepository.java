@@ -23,6 +23,10 @@ public interface PromotionActivityRepository extends JpaRepository<PromotionActi
     
     List<PromotionActivity> findByStatus(PromotionActivity.ActivityStatus status);
     
+    List<PromotionActivity> findByCreatedBy(Long createdBy);
+    
+    List<PromotionActivity> findByCreatedByAndStatus(Long createdBy, PromotionActivity.ActivityStatus status);
+    
     @Query("SELECT pa FROM PromotionActivity pa WHERE pa.startTime <= :currentTime AND pa.endTime >= :currentTime")
     List<PromotionActivity> findRunningActivities(@Param("currentTime") LocalDateTime currentTime);
     

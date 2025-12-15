@@ -4,11 +4,13 @@ import com.example.data_permission.domain.permission.entity.PermissionRule;
 import com.example.data_permission.domain.permission.valueobject.PermissionDimension;
 import com.example.data_permission.domain.permission.valueobject.RuleCondition;
 import com.example.data_permission.domain.permission.repository.PermissionRuleRepository;
+import com.example.data_permission.domain.permission.repository.PromotionActivityRepository;
 import com.example.data_permission.domain.user.entity.Role;
 import com.example.data_permission.domain.user.entity.User;
 import com.example.data_permission.domain.user.valueobject.UserStatus;
 import com.example.data_permission.domain.permission.repository.UserRepository;
 import com.example.data_permission.domain.user.repository.RoleRepository;
+import com.example.data_permission.domain.business.entity.PromotionActivity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -16,8 +18,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -30,6 +30,7 @@ public class DataInitializer {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PermissionRuleRepository permissionRuleRepository;
+    private final PromotionActivityRepository promotionActivityRepository;
     private final PasswordEncoder passwordEncoder;
     
     @Bean
@@ -39,6 +40,7 @@ public class DataInitializer {
             
             initUsers();
             initPermissionRules();
+            initPromotionActivities();
             
             log.info("数据初始化完成");
         };
@@ -60,14 +62,21 @@ public class DataInitializer {
         merchant.setPriority(2);
         merchant.setEnabled(true);
         
+        Role business = new Role();
+        business.setRoleCode("BUSINESS");
+        business.setRoleName("业务员");
+        business.setDescription("业务人员");
+        business.setPriority(3);
+        business.setEnabled(true);
+        
         Role operator = new Role();
         operator.setRoleCode("OPERATOR");
         operator.setRoleName("运营");
         operator.setDescription("运营人员");
-        operator.setPriority(3);
+        operator.setPriority(4);
         operator.setEnabled(true);
         
-        roleRepository.saveAll(Arrays.asList(platformAdmin, merchant, operator));
+        roleRepository.saveAll(Arrays.asList(platformAdmin, merchant, business, operator));
         
         // 创建用户
         User adminUser = new User();
@@ -90,6 +99,17 @@ public class DataInitializer {
         merchantUser.setStatus(UserStatus.ACTIVE);
         merchantUser.setRoles(List.of(merchant));
         
+        User businessUser = new User();
+        businessUser.setUsername("business1");
+        businessUser.setPassword(passwordEncoder.encode("business123"));
+        businessUser.setRealName("王五");
+        businessUser.setEmail("business1@example.com");
+        businessUser.setRegionCode("BEIJING");
+        businessUser.setDepartmentId(4L);
+        businessUser.setOrganizationId(1L);
+        businessUser.setStatus(UserStatus.ACTIVE);
+        businessUser.setRoles(List.of(business));
+        
         User operatorUser = new User();
         operatorUser.setUsername("operator1");
         operatorUser.setPassword(passwordEncoder.encode("operator123"));
@@ -101,7 +121,7 @@ public class DataInitializer {
         operatorUser.setStatus(UserStatus.ACTIVE);
         operatorUser.setRoles(List.of(operator));
         
-        userRepository.saveAll(Arrays.asList(adminUser, merchantUser, operatorUser));
+        userRepository.saveAll(Arrays.asList(adminUser, merchantUser, businessUser, operatorUser));
         
         log.info("用户数据初始化完成");
     }
@@ -156,35 +176,88 @@ public class DataInitializer {
         merchantRule.setConditions(merchantConditions);
         rules.add(merchantRule);
         
-        // 运营规则 - 只能查看本区域的活动
-        PermissionRule operatorRule = new PermissionRule();
-        operatorRule.setRuleCode("OPERATOR_REGION_ACTIVITIES");
-        operatorRule.setRuleName("运营只能查看本区域活动");
-        operatorRule.setDimension(PermissionDimension.REGION);
-        operatorRule.setDescription("运营人员只能查看所属区域的促销活动");
-        operatorRule.setPriority(3);
-        operatorRule.setEnabled(true);
+        // 业务员规则 - 只能查看自己创建的且已生效的活动
+        PermissionRule businessRule = new PermissionRule();
+        businessRule.setRuleCode("BUSINESS_OWN_ACTIVITIES_RUNNING");
+        businessRule.setRuleName("业务员只能查看自己创建且已生效的活动");
+        businessRule.setDimension(PermissionDimension.USER);
+        businessRule.setDescription("业务员只能查看自己创建的且状态为已生效的活动");
+        businessRule.setPriority(4);
+        businessRule.setEnabled(true);
         
-        List<RuleCondition> operatorConditions = new ArrayList<>();
-        RuleCondition operatorRoleCondition = new RuleCondition();
-        operatorRoleCondition.setFieldName("roleCodes");
-        operatorRoleCondition.setOperator(RuleCondition.ConditionOperator.IN);
-        operatorRoleCondition.setExpectedValue("OPERATOR");
-        operatorRoleCondition.setDataType("set");
-        operatorConditions.add(operatorRoleCondition);
+        List<RuleCondition> businessConditions = new ArrayList<>();
+        RuleCondition businessRoleCondition = new RuleCondition();
+        businessRoleCondition.setFieldName("roleCodes");
+        businessRoleCondition.setOperator(RuleCondition.ConditionOperator.IN);
+        businessRoleCondition.setExpectedValue("BUSINESS");
+        businessRoleCondition.setDataType("set");
+        businessConditions.add(businessRoleCondition);
         
-        RuleCondition operatorRegionCondition = new RuleCondition();
-        operatorRegionCondition.setFieldName("regionCode");
-        operatorRegionCondition.setOperator(RuleCondition.ConditionOperator.EQUALS);
-        operatorRegionCondition.setExpectedValue("regionCode");
-        operatorRegionCondition.setDataType("string");
-        operatorConditions.add(operatorRegionCondition);
+        RuleCondition businessUserCondition = new RuleCondition();
+        businessUserCondition.setFieldName("userId");
+        businessUserCondition.setOperator(RuleCondition.ConditionOperator.EQUALS);
+        businessUserCondition.setExpectedValue("createdBy");
+        businessUserCondition.setDataType("string");
+        businessConditions.add(businessUserCondition);
         
-        operatorRule.setConditions(operatorConditions);
-        rules.add(operatorRule);
+        RuleCondition statusCondition = new RuleCondition();
+        statusCondition.setFieldName("status");
+        statusCondition.setOperator(RuleCondition.ConditionOperator.EQUALS);
+        statusCondition.setExpectedValue("RUNNING");
+        statusCondition.setDataType("string");
+        businessConditions.add(statusCondition);
+        
+        RuleCondition scenarioCondition = new RuleCondition();
+        scenarioCondition.setFieldName("scenario");
+        scenarioCondition.setOperator(RuleCondition.ConditionOperator.EQUALS);
+        scenarioCondition.setExpectedValue("ACTIVITY_LIST_QUERY");
+        scenarioCondition.setDataType("string");
+        businessConditions.add(scenarioCondition);
+        
+        businessRule.setConditions(businessConditions);
+        rules.add(businessRule);
         
         permissionRuleRepository.saveAll(rules);
         
         log.info("权限规则初始化完成");
+    }
+    
+    private void initPromotionActivities() {
+        // 为业务员创建一些测试活动
+        PromotionActivity activity1 = new PromotionActivity();
+        activity1.setActivityCode("ACT001");
+        activity1.setActivityName("业务员创建的已生效活动");
+        activity1.setDescription("业务员王五创建的促销活动，状态为进行中");
+        activity1.setCreatedBy(4L); // 业务员用户ID
+        activity1.setMerchantId(100L);
+        activity1.setMerchantName("测试商家");
+        activity1.setRegionCode("BEIJING");
+        activity1.setStatus(PromotionActivity.ActivityStatus.RUNNING);
+        activity1.setStartTime(java.time.LocalDateTime.now().minusDays(1));
+        activity1.setEndTime(java.time.LocalDateTime.now().plusDays(30));
+        
+        PromotionActivity activity2 = new PromotionActivity();
+        activity2.setActivityCode("ACT002");
+        activity2.setActivityName("业务员创建的草稿活动");
+        activity2.setDescription("业务员王五创建的促销活动，状态为草稿");
+        activity2.setCreatedBy(4L); // 业务员用户ID
+        activity2.setMerchantId(101L);
+        activity2.setMerchantName("测试商家2");
+        activity2.setRegionCode("BEIJING");
+        activity2.setStatus(PromotionActivity.ActivityStatus.DRAFT);
+        
+        PromotionActivity activity3 = new PromotionActivity();
+        activity3.setActivityCode("ACT003");
+        activity3.setActivityName("其他商家创建的活动");
+        activity3.setDescription("其他商家创建的促销活动");
+        activity3.setCreatedBy(2L); // 商家用户ID
+        activity3.setMerchantId(200L);
+        activity3.setMerchantName("其他商家");
+        activity3.setRegionCode("BEIJING");
+        activity3.setStatus(PromotionActivity.ActivityStatus.RUNNING);
+        
+        promotionActivityRepository.saveAll(Arrays.asList(activity1, activity2, activity3));
+        
+        log.info("测试活动数据初始化完成");
     }
 }

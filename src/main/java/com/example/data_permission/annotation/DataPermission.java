@@ -13,6 +13,8 @@ public @interface DataPermission {
     
     String operation() default "READ";
     
+    String scenario() default "";
+    
     String fieldName() default "";
     
     boolean enabled() default true;
