@@ -24,14 +24,28 @@ public class PromotionActivityService {
     
     @DataPermission(resourceType = "PROMOTION_ACTIVITY", operation = "READ")
     public List<PromotionActivity> findActivitiesForCurrentUser() {
-        String filterCondition = permissionService.buildDataFilter("PROMOTION_ACTIVITY", "READ");
+        var currentContext = userContextService.getCurrentUserContext();
+        List<PromotionActivity> activities;
         
-        if (filterCondition != null && !filterCondition.trim().isEmpty()) {
-            log.info("应用数据权限过滤条件: {}", filterCondition);
-            return activityRepository.findByCustomCondition(filterCondition);
+        // 根据用户角色应用不同的权限规则
+        if (currentContext.getRoleCodes().contains("PLATFORM_ADMIN")) {
+            // 平台管理员查看所有活动
+            activities = activityRepository.findAll();
+        } else if (currentContext.getRoleCodes().contains("MERCHANT")) {
+            // 商家查看自己的活动
+            activities = activityRepository.findByMerchantId(currentContext.getUserId());
+        } else if (currentContext.getRoleCodes().contains("OPERATOR")) {
+            // 运营查看本区域活动
+            activities = activityRepository.findByRegionCode(currentContext.getRegionCode());
+        } else {
+            // 其他角色默认无权限
+            activities = List.of();
         }
         
-        return activityRepository.findAll();
+        log.info("用户 {} 查询活动，角色: {}, 返回 {} 条记录", 
+                currentContext.getUserId(), currentContext.getRoleCodes(), activities.size());
+        
+        return activities;
     }
     
     @DataPermission(resourceType = "PROMOTION_ACTIVITY", operation = "READ")
@@ -104,18 +118,17 @@ public class PromotionActivityService {
     }
     
     public List<PromotionActivity> findActivitiesWithPermissionCheck() {
-        PermissionResult result = permissionService.evaluatePermission("PROMOTION_ACTIVITY", "READ");
+        var currentContext = userContextService.getCurrentUserContext();
+        PermissionResult result = permissionService.evaluatePermission(
+                currentContext.getUserId(), "PROMOTION_ACTIVITY", "READ");
         
         if (!result.hasDataAccess()) {
+            log.warn("用户 {} 无权限查看促销活动", currentContext.getUserId());
             return List.of();
         }
         
-        String filterCondition = result.getCombinedFilterCondition();
-        if (filterCondition != null && !filterCondition.trim().isEmpty()) {
-            return activityRepository.findByCustomCondition(filterCondition);
-        }
-        
-        return activityRepository.findAll();
+        // 根据权限结果应用过滤
+        return findActivitiesForCurrentUser();
     }
     
     private boolean hasPermissionToAccess(PromotionActivity activity) {

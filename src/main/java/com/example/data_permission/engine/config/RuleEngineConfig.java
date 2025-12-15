@@ -1,8 +1,8 @@
 package com.example.data_permission.engine.config;
 
 import org.jeasy.rules.api.RulesEngine;
+import org.jeasy.rules.api.RulesEngineParameters;
 import org.jeasy.rules.core.DefaultRulesEngine;
-import org.jeasy.rules.core.RulesEngineParameters;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,7 +16,7 @@ public class RuleEngineConfig {
                 .skipOnFirstFailedRule(false)
                 .skipOnFirstNonTriggeredRule(false)
                 .priorityThreshold(100)
-                .rulePriorityThreshold(100);
+                .priorityThreshold(100);
         
         return new DefaultRulesEngine(parameters);
     }

@@ -3,6 +3,7 @@ package com.example.data_permission.domain.permission.aggregate;
 import com.example.data_permission.domain.permission.entity.PermissionRule;
 import com.example.data_permission.domain.permission.valueobject.DataPermissionContext;
 import com.example.data_permission.domain.permission.valueobject.PermissionResult;
+import com.example.data_permission.domain.permission.valueobject.RuleCondition;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

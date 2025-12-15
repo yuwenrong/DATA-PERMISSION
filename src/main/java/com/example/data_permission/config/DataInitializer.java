@@ -8,6 +8,7 @@ import com.example.data_permission.domain.user.entity.Role;
 import com.example.data_permission.domain.user.entity.User;
 import com.example.data_permission.domain.user.valueobject.UserStatus;
 import com.example.data_permission.domain.permission.repository.UserRepository;
+import com.example.data_permission.domain.user.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -27,6 +28,7 @@ import java.util.List;
 public class DataInitializer {
     
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final PermissionRuleRepository permissionRuleRepository;
     private final PasswordEncoder passwordEncoder;
     
@@ -44,11 +46,28 @@ public class DataInitializer {
     
     private void initUsers() {
         // 创建角色
-        Role platformAdmin = new Role(null, "PLATFORM_ADMIN", "平台管理员", "系统平台管理员", 1, true, null, null);
-        Role merchant = new Role(null, "MERCHANT", "商家", "商家用户", 2, true, null, null);
-        Role operator = new Role(null, "OPERATOR", "运营", "运营人员", 3, true, null, null);
+        Role platformAdmin = new Role();
+        platformAdmin.setRoleCode("PLATFORM_ADMIN");
+        platformAdmin.setRoleName("平台管理员");
+        platformAdmin.setDescription("系统平台管理员");
+        platformAdmin.setPriority(1);
+        platformAdmin.setEnabled(true);
         
-        userRepository.saveAll(Arrays.asList(platformAdmin, merchant, operator));
+        Role merchant = new Role();
+        merchant.setRoleCode("MERCHANT");
+        merchant.setRoleName("商家");
+        merchant.setDescription("商家用户");
+        merchant.setPriority(2);
+        merchant.setEnabled(true);
+        
+        Role operator = new Role();
+        operator.setRoleCode("OPERATOR");
+        operator.setRoleName("运营");
+        operator.setDescription("运营人员");
+        operator.setPriority(3);
+        operator.setEnabled(true);
+        
+        roleRepository.saveAll(Arrays.asList(platformAdmin, merchant, operator));
         
         // 创建用户
         User adminUser = new User();

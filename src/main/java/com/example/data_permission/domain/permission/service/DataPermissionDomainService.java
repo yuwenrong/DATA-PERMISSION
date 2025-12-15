@@ -4,7 +4,9 @@ import com.example.data_permission.domain.permission.aggregate.DataPermissionAgg
 import com.example.data_permission.domain.permission.entity.PermissionRule;
 import com.example.data_permission.domain.permission.valueobject.DataPermissionContext;
 import com.example.data_permission.domain.permission.valueobject.PermissionResult;
+import com.example.data_permission.domain.permission.repository.PermissionRuleRepository;
 import com.example.data_permission.domain.user.entity.User;
+import com.example.data_permission.domain.permission.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

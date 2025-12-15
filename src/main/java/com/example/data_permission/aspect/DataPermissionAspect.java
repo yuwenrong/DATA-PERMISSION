@@ -38,10 +38,11 @@ public class DataPermissionAspect {
         }
         
         String filterCondition = result.getCombinedFilterCondition();
+        Object[] args = joinPoint.getArgs();
+        
         if (filterCondition != null && !filterCondition.trim().isEmpty()) {
             log.info("应用数据权限过滤条件: {}", filterCondition);
             
-            Object[] args = joinPoint.getArgs();
             if (args.length > 0) {
                 Object arg = args[0];
                 if (arg instanceof String && ((String) arg).contains("WHERE")) {

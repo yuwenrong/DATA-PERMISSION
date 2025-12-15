@@ -1,10 +1,11 @@
 package com.example.data_permission.domain.permission.valueobject;
 
+import com.example.data_permission.domain.permission.entity.PermissionRule;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.*;
 
 @Data
 @NoArgsConstructor

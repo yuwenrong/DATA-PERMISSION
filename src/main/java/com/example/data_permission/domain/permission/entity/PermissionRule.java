@@ -2,11 +2,11 @@ package com.example.data_permission.domain.permission.entity;
 
 import com.example.data_permission.domain.permission.valueobject.PermissionDimension;
 import com.example.data_permission.domain.permission.valueobject.RuleCondition;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
 

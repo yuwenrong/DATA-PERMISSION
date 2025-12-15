@@ -13,7 +13,7 @@ import org.jeasy.rules.core.RuleBuilder;
 
 @Rule(name = "DataPermissionRule", description = "数据权限规则")
 @Slf4j
-public class DataPermissionRule extends org.jeasy.rules.core.Rule {
+public class DataPermissionRule {
     
     private final PermissionRule permissionRule;
     
@@ -23,9 +23,8 @@ public class DataPermissionRule extends org.jeasy.rules.core.Rule {
     }
     
     private void configureRule() {
-        this.setName(permissionRule.getRuleName());
-        this.setDescription(permissionRule.getDescription());
-        this.setPriority(permissionRule.getPriority());
+        // 配置规则信息，不再继承Rule类
+        log.debug("配置权限规则: {}, 优先级: {}", permissionRule.getRuleName(), permissionRule.getPriority());
     }
     
     @Condition

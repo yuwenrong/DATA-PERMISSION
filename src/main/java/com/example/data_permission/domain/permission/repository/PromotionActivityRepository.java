@@ -39,20 +39,5 @@ public interface PromotionActivityRepository extends JpaRepository<PromotionActi
                                                     @Param("regionCode") String regionCode,
                                                     @Param("departmentId") Long departmentId,
                                                     @Param("organizationId") Long organizationId);
-    
-    @Query(value = "SELECT * FROM promotion_activity WHERE " + 
-                   "1=1 AND (" + 
-                   "CASE " +
-                   "WHEN :condition IS NOT NULL AND :condition != '' THEN " +
-                   "   (CASE WHEN :condition LIKE '%merchant_id%' THEN " +
-                   "      CASE WHEN :condition LIKE '%= %' THEN merchant_id = SUBSTRING(SUBSTRING(:condition, LOCATE('merchant_id = ', :condition) + 14, 100), 1, LOCATE(' ', SUBSTRING(SUBSTRING(:condition, LOCATE('merchant_id = ', :condition) + 14, 100))) - 1) " +
-                   "      ELSE merchant_id END " +
-                   "   ELSE 1=1 END AND " +
-                   "   CASE WHEN :condition LIKE '%region_code%' THEN " +
-                   "      CASE WHEN :condition LIKE '%= %' THEN region_code = SUBSTRING(SUBSTRING(:condition, LOCATE('region_code = ', :condition) + 13, 100), 1, LOCATE(' ', SUBSTRING(SUBSTRING(:condition, LOCATE('region_code = ', :condition) + 13, 100))) - 1) " +
-                   "      ELSE region_code END " +
-                   "   ELSE 1=1 END " +
-                   "ELSE 1=1 END " +
-                   ")", nativeQuery = true)
-    List<PromotionActivity> findByCustomCondition(@Param("condition") String condition);
+
 }
